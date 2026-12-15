@@ -40,7 +40,7 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
-    <section className="relative bg-surface-subtle py-16 md:py-24 lg:py-32">
+    <section className="relative bg-surface-subtle py-16 md:py-20">
       {/* Subtle texture */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.018]"
@@ -54,14 +54,10 @@ export default function FAQ() {
       <div className="my-container relative">
         {/* Section header */}
         <div className="mb-12 flex flex-col items-center text-center md:mb-16">
-          <span className="mb-3 inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            <span className="h-px w-6 bg-primary/40" />
-            FAQ
-            <span className="h-px w-6 bg-primary/40" />
-          </span>
-          <h2 className="font-roboto text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
+          <p className="eyebrow">FAQ</p>
+          <h1 className="section-title">
             Frequently Asked Questions
-          </h2>
+          </h1>
           <p className="mt-3 max-w-lg text-[0.938rem] leading-relaxed text-muted-foreground md:text-base">
             Everything you need to know before getting started
           </p>
@@ -71,25 +67,37 @@ export default function FAQ() {
         <div className="mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, i) => {
             const isOpen = openIndex === i
+            const buttonId = `faq-button-${i}`
+            const panelId = `faq-panel-${i}`
+
             return (
               <div
-                key={i}
-                className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/[0.04] transition-shadow duration-300 hover:shadow-[0_4px_20px_-8px_rgba(0,0,0,0.06)]"
+                key={faq.question}
+                className="overflow-hidden rounded-md bg-white ring-1 ring-black/[0.04] transition-shadow duration-300 hover:shadow-[0_4px_20px_-8px_rgba(0,0,0,0.06)]"
               >
                 <button
+                  type="button"
+                  id={buttonId}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left md:px-8"
+                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:px-8"
                 >
                   <span className="text-[0.938rem] font-semibold text-foreground md:text-base">
                     {faq.question}
                   </span>
                   <ChevronDown
+                    aria-hidden="true"
                     className={`h-4 w-4 flex-shrink-0 text-muted-foreground transition-transform duration-300 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
                 <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  aria-hidden={!isOpen}
                   className={`grid transition-all duration-300 ease-in-out ${
                     isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                   }`}
