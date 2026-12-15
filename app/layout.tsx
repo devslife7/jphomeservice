@@ -33,13 +33,6 @@ export const metadata: Metadata = {
     "deck building",
     "home repair",
   ],
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
-      { url: "/icon.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-  },
   openGraph: {
     title: "JP Home Services",
     description:
