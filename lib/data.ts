@@ -8,7 +8,10 @@ export const contactInfo = {
 
 export const navigationLinks = [
   { href: "/", label: "Home" },
-  { href: "/services", label: "Services" },
+  { href: "/#services", label: "Services" },
+  { href: "/#process", label: "Our Process" },
+  { href: "/#portfolio", label: "Gallery" },
+  { href: "/#about", label: "Our Company" },
   { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact" },
+  { href: "/#contact", label: "Contact" },
 ]

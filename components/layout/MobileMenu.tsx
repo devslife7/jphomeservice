@@ -1,12 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { Mail, Menu, Phone } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -34,31 +35,32 @@ export function MobileMenu({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
           <button
-            className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-black/[0.04]"
+            className="menu-button"
             aria-label="Open menu"
           >
-            <Menu size={22} strokeWidth={1.5} />
+            <Menu size={19} strokeWidth={1.75} /> Menu
           </button>
         </SheetTrigger>
-        <SheetContent side="right" className="w-[75%] sm:w-[350px]">
+        <SheetContent side="right" className="w-[90%] overflow-y-auto pb-6 sm:w-[350px]">
           <SheetHeader>
             <SheetTitle className="text-left font-roboto text-lg tracking-tight">
               {title}
             </SheetTitle>
+            <SheetDescription className="sr-only">Site navigation and contact information for JP Home Services.</SheetDescription>
           </SheetHeader>
 
-          <nav className="mt-8 flex flex-col gap-8">
+          <nav className="flex flex-col gap-5 px-2">
             {/* Navigation links */}
             <div className="flex flex-col gap-1">
               {links.map((link) => (
-                <a
+                <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
                   className="rounded-lg px-3 py-2.5 text-[0.938rem] font-medium text-foreground transition-colors hover:bg-black/[0.03]"
                 >
                   {link.label}
-                </a>
+                </Link>
               ))}
             </div>
 
@@ -74,7 +76,7 @@ export function MobileMenu({
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/[0.06] text-primary">
                   <Mail className="h-4 w-4" />
                 </div>
-                <span className="font-light">{contactInfo.email}</span>
+                <span className="min-w-0">{contactInfo.email}</span>
               </a>
               <a
                 href={contactInfo.phoneHref}
@@ -83,23 +85,11 @@ export function MobileMenu({
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/[0.06] text-primary">
                   <Phone className="h-4 w-4" />
                 </div>
-                <span className="font-light">{contactInfo.phone}</span>
+                <span className="min-w-0">{contactInfo.phone}</span>
               </a>
             </div>
 
-            {/* CTA */}
-            <div className="px-3">
-              <a
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "w-full rounded-lg text-sm font-semibold shadow-sm shadow-primary/20"
-                )}
-                href={contactInfo.phoneHref}
-              >
-                <Phone className="mr-1.5 h-3.5 w-3.5" />
-                Call Us
-              </a>
-            </div>
+            <a className="btn-pill" href="/#quote-form" onClick={() => setOpen(false)}>Request a Quote</a>
           </nav>
         </SheetContent>
       </Sheet>
