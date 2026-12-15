@@ -1,3 +1,4 @@
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll"
 import Image from "next/image"
 import { House, Mail, MapPin, Phone, ArrowRight } from "lucide-react"
 import { contactInfo } from "@/lib/data"
@@ -15,7 +16,7 @@ export default function ContactUs({ standalone = false }: { standalone?: boolean
           <Image className="quote-photo" src="/img/remodel/quote-kitchen.png" alt="Sage green kitchen cabinetry and quartz countertops"
             fill sizes="(max-width: 860px) 100vw, 50vw" />
         </div>
-        <div className="quote-form-wrap" id="quote-form">
+        <AnimateOnScroll className="quote-form-wrap" id="quote-form">
           <p className="eyebrow"><House size={16} /> Let’s Talk</p>
           <Heading id="quote-heading" className="section-title">Request a Free Estimate</Heading>
           <p className="section-copy">
@@ -28,7 +29,7 @@ export default function ContactUs({ standalone = false }: { standalone?: boolean
               </optgroup>
             ))}
           </ContactForm>
-        </div>
+        </AnimateOnScroll>
       </section>
       <section id="contact" className="location-section" aria-labelledby="location-heading">
         <div className="site-container">
@@ -39,7 +40,7 @@ export default function ContactUs({ standalone = false }: { standalone?: boolean
             </div>
             <a className="btn-pill" href={contactInfo.phoneHref}><Phone size={16} /> Call Us</a>
           </div>
-          <div className="location-grid">
+          <AnimateOnScroll stagger className="location-grid">
             <div>
               <p className="section-copy">
                 We visit homes in Arlington, Fairfax, Alexandria, Washington, DC, Bethesda,
@@ -59,7 +60,7 @@ export default function ContactUs({ standalone = false }: { standalone?: boolean
             </div>
             <iframe src={mapUrl} className="map-link-card" width="100%" height="340"
               title="Washington, DC area map" loading="lazy" />
-          </div>
+          </AnimateOnScroll>
         </div>
       </section>
     </>

@@ -1,3 +1,4 @@
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll"
 import { Phone, ClipboardList, Hammer, ThumbsUp } from "lucide-react"
 
 const steps = [
@@ -34,7 +35,7 @@ const steps = [
 export default function HowItWorks() {
   return (
     <section id="process" className="steps-section" aria-label="Our process">
-      <div className="site-container steps-grid">
+      <AnimateOnScroll stagger className="site-container steps-grid">
         {steps.map(({ number, icon: Icon, title, description }) => (
           <article key={number} className={number === "02" ? "step-card is-highlighted" : "step-card"}>
             <div className="step-icon-circle"><Icon size={30} strokeWidth={1.6} /></div>
@@ -42,7 +43,7 @@ export default function HowItWorks() {
             <p className="step-desc">{description}</p>
           </article>
         ))}
-      </div>
+      </AnimateOnScroll>
     </section>
   )
 }

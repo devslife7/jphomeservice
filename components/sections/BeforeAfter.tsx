@@ -1,5 +1,6 @@
 "use client"
 
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll"
 import { useState } from "react"
 import { ArrowRight, House } from "lucide-react"
 import Image from "next/image"
@@ -27,7 +28,7 @@ export default function BeforeAfter({ standalone = false }: { standalone?: boole
   return (
     <section id="portfolio" className="portfolio-section" aria-labelledby="portfolio-heading">
       <Image className="portfolio-marble-bg" src="/img/remodel/marble-bg.png" alt="" fill sizes="100vw" />
-      <div className="site-container portfolio-inner">
+      <AnimateOnScroll className="site-container portfolio-inner">
         <p className="eyebrow portfolio-eyebrow"><House size={16} /> Project Examples</p>
         <Heading id="portfolio-heading" className="section-title">Before &amp; After</Heading>
         <div className="portfolio-tabs" role="group" aria-label="Choose a project">
@@ -54,7 +55,7 @@ export default function BeforeAfter({ standalone = false }: { standalone?: boole
           ))}
         </div>
         <a className="btn-pill" href="/#quote-form">Request a Quote <ArrowRight size={16} /></a>
-      </div>
+      </AnimateOnScroll>
     </section>
   )
 }

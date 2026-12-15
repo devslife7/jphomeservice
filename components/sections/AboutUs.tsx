@@ -1,10 +1,11 @@
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll"
 import { ArrowRight, CheckCircle2, House } from "lucide-react"
 import Image from "next/image"
 
 export default function AboutUs() {
   return (
     <section id="about" className="about-section" aria-labelledby="about-heading">
-      <div className="site-container about-grid">
+      <AnimateOnScroll stagger className="site-container about-grid">
         <Image
           className="about-photo"
           src="/img/remodel/about-kitchen.png"
@@ -30,7 +31,7 @@ export default function AboutUs() {
           </ul>
           <a className="btn-pill" href="#portfolio">View Gallery <ArrowRight size={16} /></a>
         </div>
-      </div>
+      </AnimateOnScroll>
     </section>
   )
 }

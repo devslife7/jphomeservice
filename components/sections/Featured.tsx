@@ -1,5 +1,6 @@
 "use client"
 
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll"
 import { useRef } from "react"
 import { ArrowRight, ArrowLeft, House } from "lucide-react"
 import Image from "next/image"
@@ -46,7 +47,7 @@ export default function Featured() {
 
   return (
     <section id="services" className="services-section" aria-labelledby="services-heading">
-      <div className="site-container services-layout" id="featured">
+      <AnimateOnScroll stagger className="site-container services-layout" id="featured">
         <div>
           <p className="eyebrow"><House size={16} /> What We Offer</p>
           <h2 id="services-heading" className="section-title">Home Remodeling and Repairs</h2>
@@ -73,7 +74,7 @@ export default function Featured() {
             <button type="button" className="carousel-btn" aria-label="Next service" onClick={() => move(1)}><ArrowRight size={19} /></button>
           </div>
         </div>
-      </div>
+      </AnimateOnScroll>
     </section>
   )
 }

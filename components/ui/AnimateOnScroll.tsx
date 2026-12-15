@@ -1,45 +1,42 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 
 export default function AnimateOnScroll({
   children,
-  className = "",
-}: {
-  children: React.ReactNode
-  className?: string
+  as: Tag = "div",
+  stagger = false,
+  ...props
+}: React.HTMLAttributes<HTMLElement> & {
+  as?: "div" | "dl"
+  stagger?: boolean
 }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [isVisible, setIsVisible] = useState(false)
+  const ref = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsVisible(true)
-      return
+    const root = ref.current
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (!root || reduced.matches || !("IntersectionObserver" in window)) return
+
+    const observer = new IntersectionObserver(entries => {
+      let delay = 0
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        observer.unobserve(target)
+        if (!(target instanceof HTMLElement) || reduced.matches || target.matches(":focus-within, :target")) continue
+        target.style.setProperty("--enter-delay", `${delay}ms`)
+        target.classList.add("scroll-enter")
+        delay += 80
+      }
+    })
+
+    // Leave content already on screen alone when hydration finishes.
+    const targets = stagger ? Array.from(root.children) : [root]
+    for (const target of targets) {
+      if (target.getBoundingClientRect().top >= window.innerHeight) observer.observe(target)
     }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-          observer.unobserve(entry.target)
-        }
-      },
-      { threshold: 0.15 }
-    )
-
-    if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [])
+  }, [stagger])
 
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
-        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  )
+  return <Tag ref={(node: HTMLElement | null) => { ref.current = node }} {...props}>{children}</Tag>
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ChevronDown } from "lucide-react"
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll"
 
 const faqs = [
   {
@@ -64,7 +65,7 @@ export default function FAQ() {
         </div>
 
         {/* Accordion */}
-        <div className="mx-auto max-w-3xl space-y-3">
+        <AnimateOnScroll stagger className="mx-auto max-w-3xl space-y-3">
           {faqs.map((faq, i) => {
             const isOpen = openIndex === i
             const buttonId = `faq-button-${i}`
@@ -111,7 +112,7 @@ export default function FAQ() {
               </div>
             )
           })}
-        </div>
+        </AnimateOnScroll>
       </div>
     </section>
   )
