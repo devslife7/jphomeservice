@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { Resend } from "resend"
 import { contactInfo } from "@/lib/data"
+import { verifyContactToken } from "@/lib/turnstile"
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -27,10 +28,8 @@ export async function POST(request: Request) {
       )
     }
 
-    const { name, email, phone, service, message, website } = body as Record<
-      string,
-      unknown
-    >
+    const { name, email, phone, service, message, website, turnstileToken } =
+      body as Record<string, unknown>
 
     // Honeypot trap for automated spam submissions
     if (typeof website === "string" && website.trim().length > 0) {
@@ -67,6 +66,20 @@ export async function POST(request: Request) {
     if (!EMAIL_REGEX.test(cleanEmail)) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
+        { status: 400 }
+      )
+    }
+
+    const verification = await verifyContactToken(turnstileToken)
+    if (verification === "unavailable") {
+      return NextResponse.json(
+        { error: `Verification is unavailable. Please try again later or call ${contactInfo.phone}.` },
+        { status: 503 }
+      )
+    }
+    if (verification !== "valid") {
+      return NextResponse.json(
+        { error: "Verification failed or expired. Please verify again and resubmit." },
         { status: 400 }
       )
     }

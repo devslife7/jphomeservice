@@ -1,9 +1,14 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile"
 import { ArrowRight } from "lucide-react"
+import { contactInfo } from "@/lib/data"
 
 type Status = "idle" | "sending" | "success" | "error"
+
+const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
+  (process.env.NODE_ENV === "development" ? "1x00000000000000000000AA" : "")
 
 export default function ContactForm({ children }: { children: React.ReactNode }) {
   const [service, setService] = useState("")
@@ -14,10 +19,18 @@ export default function ContactForm({ children }: { children: React.ReactNode })
   const [website, setWebsite] = useState("")
   const [status, setStatus] = useState<Status>("idle")
   const [errorMsg, setErrorMsg] = useState("")
+  const widget = useRef<TurnstileInstance>(null)
+  const [turnstileToken, setTurnstileToken] = useState("")
+  const [verificationFailed, setVerificationFailed] = useState(false)
+
+  function handleVerificationError() {
+    setTurnstileToken("")
+    setVerificationFailed(true)
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (status === "sending") return
+    if (status === "sending" || !turnstileToken) return
     setStatus("sending")
     setErrorMsg("")
 
@@ -25,7 +38,7 @@ export default function ContactForm({ children }: { children: React.ReactNode })
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, service, message, website }),
+        body: JSON.stringify({ name, email, phone, service, message, website, turnstileToken }),
       })
 
       if (!res.ok) {
@@ -41,10 +54,14 @@ export default function ContactForm({ children }: { children: React.ReactNode })
       setWebsite("")
       setService("")
     } catch (err) {
+      // Even a failed delivery can consume the single-use token.
+      widget.current?.reset()
       setStatus("error")
       setErrorMsg(
         err instanceof Error ? err.message : "Something went wrong."
       )
+    } finally {
+      setTurnstileToken("")
     }
   }
 
@@ -56,6 +73,15 @@ export default function ContactForm({ children }: { children: React.ReactNode })
           Send Another Message
         </button>
       </div>
+    )
+  }
+
+  if (!siteKey) {
+    return (
+      <p role="status">
+        The form is temporarily unavailable. Call{" "}
+        <a className="underline" href={contactInfo.phoneHref}>{contactInfo.phone}</a> for a free estimate.
+      </p>
     )
   }
 
@@ -98,8 +124,29 @@ export default function ContactForm({ children }: { children: React.ReactNode })
           placeholder="Tell us about your project and where you’re located."
           value={message} onChange={e => setMessage(e.target.value)} />
       </label>
+      <Turnstile
+        ref={widget}
+        siteKey={siteKey}
+        className="self-center"
+        options={{ action: "contact", size: "flexible", theme: "light" }}
+        onSuccess={token => {
+          setVerificationFailed(false)
+          setTurnstileToken(token)
+        }}
+        onExpire={() => setTurnstileToken("")}
+        onTimeout={() => setTurnstileToken("")}
+        onError={handleVerificationError}
+        onUnsupported={handleVerificationError}
+        scriptOptions={{ onError: handleVerificationError }}
+      />
+      {verificationFailed && (
+        <p role="alert">
+          Verification failed. Please reload the page or call{" "}
+          <a className="underline" href={contactInfo.phoneHref}>{contactInfo.phone}</a>.
+        </p>
+      )}
       {status === "error" && <p role="alert">{errorMsg}</p>}
-      <button className="btn-pill" type="submit" disabled={status === "sending"}>
+      <button className="btn-pill" type="submit" disabled={status === "sending" || !turnstileToken}>
         {status === "sending" ? "Sending…" : "Request a Free Estimate"} <ArrowRight size={16} />
       </button>
     </form>
